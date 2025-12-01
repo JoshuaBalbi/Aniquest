@@ -157,3 +157,4 @@ Below is the complete flow.
 
 ## Wireframes
 
+<img src="wireframe.jpg" width=600>
