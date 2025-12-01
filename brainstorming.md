@@ -14,7 +14,17 @@ You pick your health goal (high protein, low carb, vegetarian, etc.) and FitBite
 3. HabitQuest – Gamified Micro-Habits (Productivity / Lifestyle)
 Build tiny daily habits (drink water, stretch, study 20 min) in a gamified way. Completing habits earns XP and levels up your avatar. Uses local notifications + simple analytics, and pulls motivational quotes or streak data from a public API.
 
+4. DreamBoard – AI Goal Visualizer (Lifestyle / Productivity)
+Users set personal goals (fitness, academic, financial, creative), and the app generates a personalized “vision board” using AI images and motivational quotes. Users track daily progress, get reminders,
+and see their board transform as they reach milestones. Includes journaling prompts and streak tracking.
 
+6. TravelTrek – Smart Itinerary Builder (Travel / Productivity)
+A trip-planning app where users enter a destination and preferred activities (food, museums, nightlife, adventures), and TravelTrek automatically builds a personalized itinerary using travel APIs.
+Shows maps, transit routes, weather integration, and allows one-tap reordering. Great for weekend trips or vacations.
+
+8. BudgetBites – College Student Meal Planner (Lifestyle / Finance)
+Helps students plan affordable weekly meals based on grocery store sales, dietary preferences, and budget. Users get recipe suggestions, auto-generated grocery lists, and can track spending.
+Uses coupon/recipe APIs and supports simple meal logging.
 
 
 ## Part 2
