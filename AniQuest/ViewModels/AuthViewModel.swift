@@ -1,3 +1,11 @@
+//
+//  AuthViewModel.swift
+//  AniQuest
+//
+//  Created by Diego Balbi on 12/6/25.
+//
+
+
 import Foundation
 import FirebaseAuth
 import FirebaseFirestore
@@ -26,13 +34,14 @@ class AuthViewModel: ObservableObject {
         }
     }
 
-    // MARK: - Sign Up
     func signUp(email: String, password: String, username: String) {
         errorMessage = ""
 
         auth.createUser(withEmail: email, password: password) { result, error in
             if let error = error {
-                self.errorMessage = error.localizedDescription
+                DispatchQueue.main.async {
+                    self.errorMessage = error.localizedDescription
+                }
                 return
             }
 
@@ -41,12 +50,15 @@ class AuthViewModel: ObservableObject {
             let profile: [String: Any] = [
                 "email": email,
                 "username": username,
-                "totalScore": 0
+                "scores": [],   // only scores
+                "collections": []
             ]
 
             self.db.collection("users").document(uid).setData(profile) { error in
                 if let error = error {
-                    self.errorMessage = error.localizedDescription
+                    DispatchQueue.main.async {
+                        self.errorMessage = error.localizedDescription
+                    }
                 } else {
                     self.fetchUserProfile(uid: uid)
                 }
@@ -54,16 +66,37 @@ class AuthViewModel: ObservableObject {
         }
     }
 
+
+
     // MARK: - Login
     func login(email: String, password: String) {
         errorMessage = ""
 
-        auth.signIn(withEmail: email, password: password) { _, error in
+        guard !email.isEmpty, !password.isEmpty else {
+            self.errorMessage = "Please enter both email and password."
+            return
+        }
+
+        auth.signIn(withEmail: email, password: password) { result, error in
             if let error = error {
-                self.errorMessage = error.localizedDescription
+                DispatchQueue.main.async {
+                    self.errorMessage = error.localizedDescription
+                }
+                return
             }
+
+            guard let uid = result?.user.uid else {
+                DispatchQueue.main.async {
+                    self.errorMessage = "Login failed: missing user ID."
+                }
+                return
+            }
+
+            // Explicitly load profile and mark logged in
+            self.fetchUserProfile(uid: uid)
         }
     }
+
 
     // MARK: - Logout
     func logout() {
@@ -72,23 +105,105 @@ class AuthViewModel: ObservableObject {
         self.isLoggedIn = false
     }
 
-    // MARK: - Fetch Firestore User
     private func fetchUserProfile(uid: String) {
         db.collection("users").document(uid).getDocument { snapshot, error in
-            if let data = snapshot?.data(),
-               let email = data["email"] as? String,
-               let username = data["username"] as? String,
-               let totalScore = data["totalScore"] as? Int {
+            DispatchQueue.main.async {
+                if let error = error {
+                    self.errorMessage = "Failed to load profile: \(error.localizedDescription)"
+                    self.isLoggedIn = true
+                    return
+                }
+
+                guard let data = snapshot?.data(),
+                      let email = data["email"] as? String,
+                      let username = data["username"] as? String
+                else {
+                    self.errorMessage = "No profile found for this user."
+                    self.isLoggedIn = true
+                    return
+                }
+
+                let rawScores = data["scores"] as? [[String: Any]] ?? []
+
+                let scores: [ScoreEntry] = rawScores.compactMap { dict in
+                    guard let date = dict["date"] as? String,
+                          let score = dict["score"] as? Int else { return nil }
+                    return ScoreEntry(date: date, score: score)
+                }
 
                 self.user = UserProfile(
                     id: uid,
                     email: email,
                     username: username,
-                    totalScore: totalScore
+                    scores: scores,
+                    collections:[]
                 )
 
                 self.isLoggedIn = true
             }
         }
     }
+
+
+
+
+
+    // MARK: - DAILY GAME HELPERS
+
+    func hasPlayedToday(completion: @escaping (Bool, Int?) -> Void) {
+        guard let user = user else {
+            completion(false, nil)
+            return
+        }
+
+        let today = FirebaseTriviaService.todayString()
+
+        if let entry = user.scores.first(where: { $0.date == today }) {
+            completion(true, entry.score)
+        } else {
+            completion(false, nil)
+        }
+    }
+
+
+
+    /// Records today's score for the current user and increments totalScore.
+    func submitScoreForToday(_ score: Int, completion: @escaping (Error?) -> Void) {
+        guard let uid = auth.currentUser?.uid else {
+            completion(NSError(domain: "NoUser", code: -1))
+            return
+        }
+
+        let today = FirebaseTriviaService.todayString()
+        let userRef = db.collection("users").document(uid)
+
+        let scoreEntry: [String: Any] = [
+            "date": today,
+            "score": score
+        ]
+
+        userRef.updateData([
+            "scores": FieldValue.arrayUnion([scoreEntry])
+        ]) { error in
+            if error == nil {
+                DispatchQueue.main.async {
+                    if let currentUser = self.user {
+                        var newScores = currentUser.scores
+                        newScores.append(ScoreEntry(date: today, score: score))
+
+                        self.user = UserProfile(
+                            id: currentUser.id,
+                            email: currentUser.email,
+                            username: currentUser.username,
+                            scores: newScores,
+                            collections:[]
+                        )
+                    }
+                }
+            }
+            completion(error)
+        }
+    }
+
+
 }

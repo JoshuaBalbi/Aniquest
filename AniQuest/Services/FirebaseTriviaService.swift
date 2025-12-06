@@ -1,55 +1,110 @@
+//
+//  FirebaseTriviaService.swift
+//  AniQuest
+//
+//  Created by Diego Balbi on 12/6/25.
+//
 import Foundation
 import FirebaseFirestore
 
 class FirebaseTriviaService {
     private let db = Firestore.firestore()
 
-    func fetchTodayTrivia(completion: @escaping (Result<[TriviaQuestion], Error>) -> Void) {
+    // PUBLIC: Make sure today's questions exist, then return them.
+    func ensureTodayTrivia(completion: @escaping (Result<[TriviaQuestion], Error>) -> Void) {
         let today = Self.todayString()
 
-        db.collection("dailyTrivia")
+        // 1) Check Firestore first
+        let collection = db.collection("dailyTrivia")
             .document(today)
             .collection("questions")
-            .getDocuments { snapshot, error in
 
-                if let error = error {
-                    completion(.failure(error))
-                    return
+        collection.getDocuments { snapshot, error in
+            if let error = error {
+                completion(.failure(error))
+                return
+            }
+
+            let docs = snapshot?.documents ?? []
+
+            if !docs.isEmpty {
+                // Already have today's questions — map & return.
+                let questions = docs.compactMap { doc -> TriviaQuestion? in
+                    let data = doc.data()
+
+                    guard
+                        let question = data["question"] as? String,
+                        let correctAnswer = data["correctAnswer"] as? String,
+                        let choices = data["choices"] as? [String],
+                        let date = data["date"] as? String
+                    else {
+                        return nil
+                    }
+
+                    let id = data["id"] as? String ?? doc.documentID
+
+                    return TriviaQuestion(
+                        id: id,
+                        question: question,
+                        correctAnswer: correctAnswer,
+                        choices: choices,
+                        date: date
+                    )
                 }
 
-                let docs = snapshot?.documents ?? []
-                let questions = docs.compactMap { try? $0.data(as: TriviaQuestion.self) }
                 completion(.success(questions))
+                return
             }
+
+            // 2) No questions yet → Fetch from API & store.
+            TriviaAPIService.shared.fetchDailyTrivia { apiResult in
+                switch apiResult {
+                case .failure(let error):
+                    completion(.failure(error))
+
+                case .success(let questions):
+                    self.storeTriviaForToday(questions) { storeError in
+                        if let storeError = storeError {
+                            completion(.failure(storeError))
+                        } else {
+                            completion(.success(questions))
+                        }
+                    }
+                }
+            }
+        }
     }
 
-    func storeTriviaForToday(_ questions: [TriviaQuestion]) {
+    // PRIVATE: Save a batch of questions as today's set
+    private func storeTriviaForToday(_ questions: [TriviaQuestion],
+                                     completion: @escaping (Error?) -> Void) {
         let today = Self.todayString()
 
         let batch = db.batch()
-        let collection = db.collection("dailyTrivia").document(today).collection("questions")
+        let collection = db.collection("dailyTrivia")
+            .document(today)
+            .collection("questions")
 
         for q in questions {
-            let ref = collection.document(q.id)
-            batch.setData([
+            let docRef = collection.document(q.id)
+            let data: [String: Any] = [
                 "id": q.id,
                 "question": q.question,
                 "correctAnswer": q.correctAnswer,
                 "choices": q.choices,
                 "date": q.date
-            ], forDocument: ref)
+            ]
+            batch.setData(data, forDocument: docRef)
         }
 
         batch.commit { error in
-            if let error = error {
-                print("Error storing trivia: \(error)")
-            }
+            completion(error)
         }
     }
 
     static func todayString() -> String {
-        let f = DateFormatter()
-        f.dateFormat = "yyyy-MM-dd"
-        return f.string(from: Date())
+        let formatter = DateFormatter()
+        formatter.dateFormat = "yyyy-MM-dd"
+        return formatter.string(from: Date())
     }
 }

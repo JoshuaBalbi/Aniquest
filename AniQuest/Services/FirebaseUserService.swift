@@ -1,3 +1,11 @@
+//
+//  FirebaseUserService.swift
+//  AniQuest
+//
+//  Created by Diego Balbi on 12/6/25.
+//
+
+
 import Foundation
 import FirebaseAuth
 import FirebaseFirestore

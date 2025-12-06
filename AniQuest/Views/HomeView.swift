@@ -1,20 +1,36 @@
+//
+//  HomeView.swift
+//  AniQuest
+//
+//  Created by Diego Balbi on 12/6/25.
+//
+
+
 import SwiftUI
 
 struct HomeView: View {
+    @EnvironmentObject var authVM: AuthViewModel
+
     var body: some View {
         NavigationStack {
-            VStack(spacing: 20) {
+            VStack(spacing: 25) {
+                Text("Welcome, \(authVM.user?.username ?? "User")!")
+                    .font(.title.bold())
+
                 NavigationLink("Start Trivia") {
                     TriviaView()
                 }
-                NavigationLink("Log In") {
-                    LoginView()
+                .buttonStyle(.borderedProminent)
+
+                Button("Log Out") {
+                    authVM.logout()
                 }
-                NavigationLink("Sign Up") {
-                    SignUpView()
-                }
+                .foregroundColor(.red)
+
+                Spacer()
             }
-            .navigationTitle("AniQuest")
+            .padding()
+            .navigationTitle("Home")
         }
     }
 }
