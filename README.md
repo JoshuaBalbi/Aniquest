@@ -173,5 +173,10 @@ Below is the complete flow.
 - [ ] User can see a history or high score.
 
 ## Build Progress Demo
-
+<p align="center">
+  <img src="BuildProgressDemo.gif" width="400" />
+</p>
+<p align="center"><em>
+Focuses on showing trivia functionality, timer, results page.
+</em></p>
 
