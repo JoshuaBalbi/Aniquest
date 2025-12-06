@@ -158,3 +158,20 @@ Below is the complete flow.
 ## Wireframes
 
 <img src="wireframe.jpg" width=600>
+
+
+
+## User Stories
+
+- [x] User can tap "Start Trivia" to begin a quiz.
+- [x] User can see one anime trivia question at a time with 4 answer choices.
+- [x] User sees a 15-second timer for each question.
+- [x] User’s score is updated based on correct answers.
+- [x] User sees a results screen with final score after 10 questions.
+- [ ] User can view the correct answers after the quiz.
+- [ ] User can play a daily trivia mode.
+- [ ] User can see a history or high score.
+
+## Build Progress Demo
+
+
