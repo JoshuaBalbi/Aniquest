@@ -174,7 +174,7 @@ Below is the complete flow.
 
 ## Build Progress Demo
 <p align="center">
-  <img src="BuildProgressDemo.gif" width="400" />
+  <img src="BuildProgress.gif" width="400" />
 </p>
 <p align="center"><em>
 Focuses on showing trivia functionality, timer, results page.
