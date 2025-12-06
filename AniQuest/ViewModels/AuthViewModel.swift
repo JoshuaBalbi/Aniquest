@@ -104,6 +104,12 @@ class AuthViewModel: ObservableObject {
         self.user = nil
         self.isLoggedIn = false
     }
+    
+    func refreshUserProfile() {
+        guard let uid = auth.currentUser?.uid else { return }
+        fetchUserProfile(uid: uid)
+    }
+
 
     private func fetchUserProfile(uid: String) {
         db.collection("users").document(uid).getDocument { snapshot, error in
