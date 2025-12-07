@@ -82,10 +82,44 @@ struct HomeView: View {
     var body: some View {
         NavigationStack {
             VStack {
-                // Push greeting a bit down from the very top
-                Spacer().frame(height: 60)
 
                 VStack(spacing: 24) {
+                    // 👇 NEW – profile picture
+                    if let urlString = authVM.user?.profileImageUrl,
+                       let url = URL(string: urlString) {
+                        AsyncImage(url: url) { phase in
+                            switch phase {
+                            case .empty:
+                                ProgressView()
+                            case .success(let image):
+                                image
+                                    .resizable()
+                                    .scaledToFill()
+                            case .failure:
+                                Image(systemName: "person.circle.fill")
+                                    .resizable()
+                                    .scaledToFill()
+                            @unknown default:
+                                Image(systemName: "person.circle.fill")
+                                    .resizable()
+                                    .scaledToFill()
+                            }
+                        }
+                        .frame(width: 200, height: 200)
+                        .clipShape(Circle())
+                        .overlay(
+                            Circle()
+                                .stroke(Color.purple, lineWidth: 3)
+                        )
+                        .shadow(radius: 5)
+                    } else {
+                        // Placeholder if no profile picture set yet
+                        Image(systemName: "person.circle.fill")
+                            .resizable()
+                            .scaledToFill()
+                            .frame(width: 90, height: 90)
+                            .foregroundColor(.purple.opacity(0.7))
+                    }
                     // Welcome text – centered, slightly higher
                     VStack(spacing: 6) {
                         Text("Welcome,")
@@ -119,6 +153,24 @@ struct HomeView: View {
                                     radius: 10, x: 0, y: 4)
                     }
                     .buttonStyle(.plain)
+                    
+                    // 👇 New: My Collection
+                    if let user = authVM.user {
+                        NavigationLink {
+                            CollectionView(userId: user.id)
+                        } label: {
+                            Text("My Collection")
+                                .font(.headline)
+                                .foregroundColor(.purple)
+                                .frame(width: 220, height: 48)
+                                .background(Color(.systemGray6))
+                                .cornerRadius(14)
+                        }
+                    } else {
+                        Text("Log in to view your collection.")
+                            .font(.footnote)
+                            .foregroundColor(.secondary)
+                    }
                 }
 
                 Spacer() // leaves some space below, keeps layout balanced
