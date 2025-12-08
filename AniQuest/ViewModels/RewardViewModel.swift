@@ -63,14 +63,6 @@ class RewardViewModel: ObservableObject {
             .collection("collections")
             .addDocument(data: data)
         
-//        // 2) Append the name into the user's collections array
-//        try await db
-//            .collection("users")
-//            .document(userId)
-//            .updateData([
-//                "collections": FieldValue.arrayUnion([character.name])
-//            ])
-//        
         // 3) Global characters/{id} record (full detail) – from previous step
         try await upsertGlobalCharacterRecord(from: character)
     }

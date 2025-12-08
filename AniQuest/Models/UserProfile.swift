@@ -69,6 +69,7 @@ struct UserProfile: Identifiable {
     let profileCharacterId: Int?
     let profileCharacterName: String?
     let profileImageUrl: String?
+    let profileRarity: String?
     
     // Convenience initializer used in your AuthViewModel right now
     init(
@@ -79,7 +80,8 @@ struct UserProfile: Identifiable {
         collections: [String],
         profileCharacterId: Int? = nil,
         profileCharacterName: String? = nil,
-        profileImageUrl: String? = nil
+        profileImageUrl: String? = nil,
+        profileRarity: String? = nil
     ) {
         self.id = id
         self.email = email
@@ -89,6 +91,7 @@ struct UserProfile: Identifiable {
         self.profileCharacterId = profileCharacterId
         self.profileCharacterName = profileCharacterName
         self.profileImageUrl = profileImageUrl
+        self.profileRarity = profileRarity
     }
     
     // Initializer used by reloadCurrentUser(id:data:)
@@ -112,5 +115,6 @@ struct UserProfile: Identifiable {
         self.profileCharacterId = data["profileCharacterId"] as? Int
         self.profileCharacterName = data["profileCharacterName"] as? String
         self.profileImageUrl = data["profileImageUrl"] as? String
+        self.profileRarity = data["profileRarity"] as? String
     }
 }

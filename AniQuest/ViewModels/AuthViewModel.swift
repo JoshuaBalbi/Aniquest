@@ -494,7 +494,8 @@ class AuthViewModel: ObservableObject {
             collections: currentUser.collections,
             profileCharacterId: currentUser.profileCharacterId,
             profileCharacterName: currentUser.profileCharacterName,
-            profileImageUrl: currentUser.profileImageUrl
+            profileImageUrl: currentUser.profileImageUrl,
+            profileRarity:  currentUser.profileRarity
         )
         self.user = currentUser
         
@@ -532,7 +533,8 @@ extension AuthViewModel {
         let data: [String: Any] = [
             "profileCharacterId": saved.characterId,
             "profileCharacterName": saved.name,
-            "profileImageUrl": saved.imageUrl
+            "profileImageUrl": saved.imageUrl,
+            "profileRarity": saved.rarity.rawValue
         ]
         
         // 1) Update Firestore
