@@ -1,5 +1,4 @@
 # AniQuest
-# AniQuest
 Author: **Joshua Balbi**
 Z#: **Z23637324**
 
